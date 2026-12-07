@@ -1,34 +1,176 @@
 @import "tailwindcss";
 
 @theme {
-  --font-mono: "JetBrains Mono", monospace;
-  --font-sans: "Inter", sans-serif;
+  --font-mono: "Iosevka", "Iosevka Nerd Font", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "IBM Plex Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* =========================================================
+   EVERFOREST (Dark & Light)
+   ========================================================= */
+:root,
+:root[data-palette="everforest"][data-mode="dark"] {
+  --bg: #232a2e;
+  --surface: #2d353b;
+  --surface-2: #283035;
+  --border: #424d53;
+  --border-hover: #5c6a72;
+  --text: #e0d6be;
+  --text-muted: #a7b3a8;
+  --accent: #a7c080;
+  --accent-soft: rgba(167, 192, 128, 0.14);
+  --sage: #83c092;
+  --amber: #dbbc7f;
+  --grid-line: rgba(167, 192, 128, 0.045);
+  --graph-rgb: 167, 192, 128;
+}
+
+:root[data-palette="everforest"][data-mode="light"] {
+  --bg: #f3ead3;
+  --surface: #fdf6e3;
+  --surface-2: #eee5cd;
+  --border: #cfc5ac;
+  --border-hover: #9f9680;
+  --text: #3c474d;
+  --text-muted: #6c7771;
+  --accent: #5f8737;
+  --accent-soft: rgba(95, 135, 55, 0.12);
+  --sage: #358364;
+  --amber: #b37422;
+  --grid-line: rgba(60, 71, 77, 0.05);
+  --graph-rgb: 95, 135, 55;
+}
+
+/* =========================================================
+   GRUVBOX (Dark & Light)
+   ========================================================= */
+:root[data-palette="gruvbox"][data-mode="dark"] {
+  --bg: #1d2021;
+  --surface: #282828;
+  --surface-2: #232323;
+  --border: #3c3836;
+  --border-hover: #665c54;
+  --text: #ebdbb2;
+  --text-muted: #bdae93;
+  --accent: #fabd2f;
+  --accent-soft: rgba(250, 189, 47, 0.13);
+  --sage: #b8bb26;
+  --amber: #fe8019;
+  --grid-line: rgba(235, 219, 178, 0.035);
+  --graph-rgb: 250, 189, 47;
+}
+
+:root[data-palette="gruvbox"][data-mode="light"] {
+  --bg: #f2e5bc;
+  --surface: #fbf1c7;
+  --surface-2: #ebdbb2;
+  --border: #d5c4a1;
+  --border-hover: #a89984;
+  --text: #282828;
+  --text-muted: #665c54;
+  --accent: #b57614;
+  --accent-soft: rgba(181, 118, 20, 0.12);
+  --sage: #79740e;
+  --amber: #af3a03;
+  --grid-line: rgba(40, 40, 40, 0.05);
+  --graph-rgb: 181, 118, 20;
+}
+
+/* =========================================================
+   MIASMA (Dark & Light)
+   ========================================================= */
+:root[data-palette="miasma"][data-mode="dark"] {
+  --bg: #1c1d1a;
+  --surface: #242622;
+  --surface-2: #20221e;
+  --border: #3a3d34;
+  --border-hover: #5b6050;
+  --text: #d9cfb2;
+  --text-muted: #9fa38d;
+  --accent: #c9a554;
+  --accent-soft: rgba(201, 165, 84, 0.14);
+  --sage: #8b9d68;
+  --amber: #c47a4b;
+  --grid-line: rgba(139, 157, 104, 0.045);
+  --graph-rgb: 168, 178, 118;
+}
+
+:root[data-palette="miasma"][data-mode="light"] {
+  --bg: #ebe6d8;
+  --surface: #f5f1e6;
+  --surface-2: #e3decb;
+  --border: #c9c2ad;
+  --border-hover: #968f7a;
+  --text: #262822;
+  --text-muted: #5c6050;
+  --accent: #8c6a24;
+  --accent-soft: rgba(140, 106, 36, 0.12);
+  --sage: #556b38;
+  --amber: #9e5628;
+  --grid-line: rgba(38, 40, 34, 0.05);
+  --graph-rgb: 85, 107, 56;
+}
+
+/* =========================================================
+   KANAGAWA (Wave Dark & Lotus Light)
+   ========================================================= */
+:root[data-palette="kanagawa"][data-mode="dark"] {
+  --bg: #181820;
+  --surface: #1f1f28;
+  --surface-2: #1b1b24;
+  --border: #363646;
+  --border-hover: #54546d;
+  --text: #dcd7ba;
+  --text-muted: #a6a395;
+  --accent: #7e9cd8;
+  --accent-soft: rgba(126, 156, 216, 0.14);
+  --sage: #98bb6c;
+  --amber: #dca561;
+  --grid-line: rgba(126, 156, 216, 0.04);
+  --graph-rgb: 126, 156, 216;
+}
+
+:root[data-palette="kanagawa"][data-mode="light"] {
+  --bg: #f2ecbc;
+  --surface: #faf5d8;
+  --surface-2: #e7e0ae;
+  --border: #ccc493;
+  --border-hover: #9b936c;
+  --text: #2a2a37;
+  --text-muted: #5c5b6e;
+  --accent: #4d699b;
+  --accent-soft: rgba(77, 105, 155, 0.12);
+  --sage: #597b42;
+  --amber: #a86b24;
+  --grid-line: rgba(42, 42, 55, 0.05);
+  --graph-rgb: 77, 105, 155;
+}
+
+html,
 body {
-  background-color: #0a0a0a;
-  color: #e0e0e0;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-mono);
+  font-size: 16px;
 }
 
-.bg-cyber-grid {
-  background-image: 
-    linear-gradient(to right, rgba(0, 255, 65, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
+.bg-subtle-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
-  border-left: 1px solid #333333;
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: var(--border-hover);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00ff41;
+  background: var(--accent);
 }
