@@ -4,12 +4,22 @@ Tiling-window-manager (TWM) inspired personal portfolio built with Next.js 15, T
 
 **Live:** [temesgen-melaku.vercel.app](https://temesgen-melaku.vercel.app)
 
+![Portfolio Dark Preview](docs/preview-dark.png)
+
 ## Features
 
 - **4 Dual-Mode Terminal Palettes:** Everforest, Gruvbox, Miasma, and Kanagawa — each with dedicated Dark and Light variants (`[t]` cycles palettes, `[m]` toggles dark/light).
 - **Keyboard-Navigable Workspace:** `[1]`–`[4]` jumps between panes with scroll-synced focus tracking.
+- **Floating Mail Composer:** Press `[c]` to compose messages with topic-based routing between personal and `@Code-Geez` inquiries.
 - **Interactive Canvas & Architecture Diagram:** Subtle cursor-reactive entity node graph and an expandable threat-investigation pipeline diagram.
 - **Reproducible Dev Environment:** Includes a `flake.nix` dev shell for NixOS/Linux.
+
+<details>
+<summary>Light Mode &amp; Floating Composer Preview</summary>
+
+![Portfolio Light & Composer Preview](docs/preview-light.png)
+
+</details>
 
 ## Run Locally
 
