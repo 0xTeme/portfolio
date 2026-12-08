@@ -197,10 +197,4 @@ export const CREDENTIALS: CredentialItem[] = [
     meta: "ID: 06984a07",
     url: "https://www.codecademy.com/profiles/0xTeme/certificates/06984a073b064e61879cca3e82a9b3d2",
   },
-  {
-    title: "OverTheWire: Bandit",
-    issuer: "Linux / SSH Security Wargame",
-    meta: "Completed",
-    url: "https://overthewire.org/wargames/bandit/",
-  },
 ];

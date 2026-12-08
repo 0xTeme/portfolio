@@ -768,7 +768,7 @@ export default function PortfolioShell() {
                 <div className="flex items-center gap-2 mb-3.5 text-[var(--amber)]">
                   <Award size={15} />
                   <h3 className="text-xs font-semibold tracking-[0.14em] uppercase">
-                    Certificates &amp; Labs
+                    Certificates
                   </h3>
                 </div>
 
