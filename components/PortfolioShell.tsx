@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   FolderGit2,
@@ -18,8 +18,16 @@ import {
   ChevronUp,
   Sun,
   Moon,
+  Award,
 } from 'lucide-react';
-import { PROFILE, PROJECTS, EXPERIENCE, CAPABILITIES, type ProjectCategory } from '@/lib/data';
+import {
+  PROFILE,
+  PROJECTS,
+  EXPERIENCE,
+  CAPABILITIES,
+  CREDENTIALS,
+  type ProjectCategory,
+} from '@/lib/data';
 import NodeGraph from './NodeGraph';
 import ThesisDiagram from './ThesisDiagram';
 import BrandMark from './BrandMark';
@@ -90,6 +98,9 @@ export default function PortfolioShell() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [clock, setClock] = useState('');
 
+  const mainRef = useRef<HTMLElement | null>(null);
+  const manualJumpUntil = useRef<number>(0);
+
   useEffect(() => {
     try {
       const savedPalette = localStorage.getItem('0xteme_palette') as PaletteId | null;
@@ -140,11 +151,41 @@ export default function PortfolioShell() {
   }, []);
 
   const jumpToPane = useCallback((id: PaneId) => {
+    manualJumpUntil.current = Date.now() + 650;
     setActivePane(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }, []);
+
+  // Automatically sync active TWM pane indicator while scrolling
+  useEffect(() => {
+    const rootEl = window.innerWidth >= 768 ? mainRef.current : null;
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualJumpUntil.current) return;
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActivePane(visible[0].target.id as PaneId);
+        }
+      },
+      {
+        root: rootEl,
+        rootMargin: '-12% 0px -55% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -195,7 +236,7 @@ export default function PortfolioShell() {
 
   return (
     <div className="relative z-10 flex flex-col min-h-screen md:h-screen bg-[var(--bg)] text-[var(--text)] font-mono md:overflow-hidden">
-      {/* Slim Waybar-Style Top Bar with Brand Mark, Palette Switcher & Dark/Light Toggle */}
+      {/* Slim Waybar-Style Top Bar */}
       <header className="shrink-0 min-h-10 px-4 py-1.5 border-b border-[var(--border)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3 min-w-0">
           <span className="flex items-center gap-2 text-[var(--accent)] font-semibold tracking-wider">
@@ -245,7 +286,11 @@ export default function PortfolioShell() {
             title="Toggle Dark / Light Mode (press M)"
             className="flex items-center gap-1.5 px-2.5 py-0.5 border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-[11px] text-[var(--text)] transition-colors cursor-pointer"
           >
-            {mode === 'dark' ? <Sun size={12} className="text-[var(--amber)]" /> : <Moon size={12} className="text-[var(--accent)]" />}
+            {mode === 'dark' ? (
+              <Sun size={12} className="text-[var(--amber)]" />
+            ) : (
+              <Moon size={12} className="text-[var(--accent)]" />
+            )}
             <span>{mode === 'dark' ? 'light' : 'dark'}</span>
           </button>
 
@@ -305,7 +350,10 @@ export default function PortfolioShell() {
             </div>
 
             {/* TWM Pane Jump Menu */}
-            <nav aria-label="Workspace Panes" className="border-t border-[var(--border)] pt-3.5 flex flex-col gap-1.5">
+            <nav
+              aria-label="Workspace Panes"
+              className="border-t border-[var(--border)] pt-3.5 flex flex-col gap-1.5"
+            >
               {NAV_ITEMS.map((item) => {
                 const isActive = activePane === item.id;
                 return (
@@ -394,30 +442,31 @@ export default function PortfolioShell() {
                   </span>
                 </a>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="group w-full flex items-center justify-between px-2.5 py-2 border border-transparent hover:border-[var(--border-hover)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
-                  title="Copy email address"
-                >
-                  <span className="flex items-center gap-2.5 text-[var(--text-muted)] group-hover:text-[var(--text)]">
-                    <Mail size={15} />
-                    <span>Email</span>
-                  </span>
-                  <span className="text-[var(--accent)] flex items-center gap-1.5 truncate max-w-[150px]">
+                <div className="flex items-center justify-between gap-1 px-2.5 py-1.5 border border-transparent hover:border-[var(--border-hover)] hover:bg-[var(--surface-2)] transition-colors">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="flex items-center gap-2.5 text-[var(--text-muted)] hover:text-[var(--text)] min-w-0 flex-1 py-0.5"
+                    title={`Email ${PROFILE.email}`}
+                  >
+                    <Mail size={15} className="shrink-0" />
+                    <span className="truncate">{PROFILE.email.split('@')[0]}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="shrink-0 px-1.5 py-0.5 text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] flex items-center gap-1 cursor-pointer transition-colors"
+                    title="Copy email address"
+                  >
                     {copiedEmail ? (
                       <>
-                        <Check size={13} className="text-[var(--sage)]" />
+                        <Check size={12} className="text-[var(--sage)]" />
                         <span className="text-[var(--sage)]">copied</span>
                       </>
                     ) : (
-                      <>
-                        <span className="truncate">{PROFILE.email.split('@')[0]}</span>
-                        <Copy size={12} className="shrink-0 opacity-75" />
-                      </>
+                      <Copy size={12} />
                     )}
-                  </span>
-                </button>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -429,7 +478,10 @@ export default function PortfolioShell() {
         </aside>
 
         {/* Main Scrollable Panes Column */}
-        <main className="flex-1 flex flex-col gap-3.5 md:overflow-y-auto md:pr-1 scroll-smooth">
+        <main
+          ref={mainRef}
+          className="flex-1 flex flex-col gap-3.5 md:overflow-y-auto md:pr-1 scroll-smooth"
+        >
           {/* Pane 01: Overview + Interactive Wired Node-Graph */}
           <motion.section
             id="overview"
@@ -624,7 +676,7 @@ export default function PortfolioShell() {
             </div>
           </motion.section>
 
-          {/* Bottom Split: Experience Log + Technical Stack */}
+          {/* Bottom Split: Experience Log + Technical Stack & Certificates */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 shrink-0 pb-2">
             {/* Pane 03: Experience & Education */}
             <motion.section
@@ -669,14 +721,14 @@ export default function PortfolioShell() {
               </ol>
             </motion.section>
 
-            {/* Pane 04: Environment & Technical Stack */}
+            {/* Pane 04: Environment, Stack & Verified Coursework/Labs */}
             <motion.section
               id="stack"
               onClick={() => setActivePane('stack')}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className={`relative border bg-[var(--surface)] p-6 sm:p-7 transition-colors ${paneBorder(
+              className={`relative border bg-[var(--surface)] p-6 sm:p-7 transition-colors flex flex-col justify-between gap-6 ${paneBorder(
                 'stack'
               )}`}
             >
@@ -684,29 +736,67 @@ export default function PortfolioShell() {
                 [04] stack.conf
               </div>
 
-              <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3.5 mb-5 text-[var(--accent)]">
-                <Cpu size={15} />
-                <h2 className="text-sm font-semibold tracking-[0.14em] uppercase">
-                  Working Stack
-                </h2>
+              <div>
+                <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3.5 mb-5 text-[var(--accent)]">
+                  <Cpu size={15} />
+                  <h2 className="text-sm font-semibold tracking-[0.14em] uppercase">
+                    Working Stack
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                  {CAPABILITIES.map((col) => (
+                    <div key={col.group} className="space-y-2.5">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)] border-b border-[var(--border)] pb-1.5">
+                        {col.group}
+                      </h3>
+                      <ul className="space-y-2 text-[13px] text-[var(--text-muted)]">
+                        {col.items.map((tool) => (
+                          <li key={tool} className="flex items-start gap-2 leading-snug">
+                            <span className="text-[var(--accent)]/60 select-none">-</span>
+                            <span className="text-[var(--text)]/95">{tool}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                {CAPABILITIES.map((col) => (
-                  <div key={col.group} className="space-y-2.5">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)] border-b border-[var(--border)] pb-1.5">
-                      {col.group}
-                    </h3>
-                    <ul className="space-y-2 text-[13px] text-[var(--text-muted)]">
-                      {col.items.map((tool) => (
-                        <li key={tool} className="flex items-start gap-2 leading-snug">
-                          <span className="text-[var(--accent)]/60 select-none">-</span>
-                          <span className="text-[var(--text)]/95">{tool}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+              {/* Certificates & Labs */}
+              <div className="border-t border-[var(--border)] pt-5">
+                <div className="flex items-center gap-2 mb-3.5 text-[var(--amber)]">
+                  <Award size={15} />
+                  <h3 className="text-xs font-semibold tracking-[0.14em] uppercase">
+                    Certificates &amp; Labs
+                  </h3>
+                </div>
+
+                <div className="space-y-2">
+                  {CREDENTIALS.map((cred) => (
+                    <a
+                      key={cred.title}
+                      href={cred.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="group flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 hover:border-[var(--accent)] transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
+                          {cred.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                          {cred.issuer} · <span className="opacity-80">{cred.meta}</span>
+                        </p>
+                      </div>
+                      <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-[var(--accent)] opacity-80 group-hover:opacity-100">
+                        <span>Verify</span>
+                        <ArrowUpRight size={13} />
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </motion.section>
           </div>

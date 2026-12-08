@@ -176,3 +176,31 @@ export const CAPABILITIES = [
     ],
   },
 ];
+
+export interface CredentialItem {
+  title: string;
+  issuer: string;
+  meta: string;
+  url?: string;
+}
+
+export const CREDENTIALS: CredentialItem[] = [
+  {
+    title: "Certified in Cybersecurity (CC) — Course",
+    issuer: "Codecademy · ISC2 Prep",
+    meta: "ID: 14166ac5",
+    url: "https://www.codecademy.com/profiles/0xTeme/certificates/14166ac5dbcc4206a32f7c9b42eb5a2d",
+  },
+  {
+    title: "Fundamentals of Cybersecurity",
+    issuer: "Codecademy",
+    meta: "ID: 06984a07",
+    url: "https://www.codecademy.com/profiles/0xTeme/certificates/06984a073b064e61879cca3e82a9b3d2",
+  },
+  {
+    title: "OverTheWire: Bandit",
+    issuer: "Linux / SSH Security Wargame",
+    meta: "Completed",
+    url: "https://overthewire.org/wargames/bandit/",
+  },
+];
