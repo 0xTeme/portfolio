@@ -31,6 +31,7 @@ import {
 import NodeGraph from './NodeGraph';
 import ThesisDiagram from './ThesisDiagram';
 import BrandMark from './BrandMark';
+import MailComposerModal from './MailComposerModal';
 
 type PaneId = 'overview' | 'projects' | 'experience' | 'stack';
 type FilterId = 'all' | ProjectCategory;
@@ -97,6 +98,7 @@ export default function PortfolioShell() {
   const [showDiagram, setShowDiagram] = useState(true);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [clock, setClock] = useState('');
+  const [mailOpen, setMailOpen] = useState(false);
 
   const mainRef = useRef<HTMLElement | null>(null);
   const manualJumpUntil = useRef<number>(0);
@@ -190,9 +192,13 @@ export default function PortfolioShell() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        setMailOpen(false);
+        return;
+      }
+      if (mailOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
       if (e.key === '1') jumpToPane('overview');
       if (e.key === '2') jumpToPane('projects');
@@ -200,10 +206,11 @@ export default function PortfolioShell() {
       if (e.key === '4') jumpToPane('stack');
       if (e.key.toLowerCase() === 't') cyclePalette();
       if (e.key.toLowerCase() === 'm') toggleMode();
+      if (e.key.toLowerCase() === 'c') setMailOpen(true);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [jumpToPane, cyclePalette, toggleMode]);
+  }, [jumpToPane, cyclePalette, toggleMode, mailOpen]);
 
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
@@ -295,7 +302,7 @@ export default function PortfolioShell() {
           </button>
 
           <span className="hidden xl:inline text-[11px] text-[var(--text-muted)]">
-            [1-4] · [t] · [m]
+            [1-4] · [t] · [m] · [c]
           </span>
 
           {clock && (
@@ -443,14 +450,18 @@ export default function PortfolioShell() {
                 </a>
 
                 <div className="flex items-center justify-between gap-1 px-2.5 py-1.5 border border-transparent hover:border-[var(--border-hover)] hover:bg-[var(--surface-2)] transition-colors">
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="flex items-center gap-2.5 text-[var(--text-muted)] hover:text-[var(--text)] min-w-0 flex-1 py-0.5"
-                    title={`Email ${PROFILE.email}`}
+                  <button
+                    type="button"
+                    onClick={() => setMailOpen(true)}
+                    className="flex items-center justify-between gap-2 text-[var(--text-muted)] hover:text-[var(--text)] min-w-0 flex-1 py-0.5 cursor-pointer text-left"
+                    title="Open message composer (C)"
                   >
-                    <Mail size={15} className="shrink-0" />
-                    <span className="truncate">{PROFILE.email.split('@')[0]}</span>
-                  </a>
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Mail size={15} className="shrink-0" />
+                      <span className="truncate">Email</span>
+                    </span>
+                    <span className="text-[11px] text-[var(--accent)] shrink-0">compose</span>
+                  </button>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
@@ -802,6 +813,13 @@ export default function PortfolioShell() {
           </div>
         </main>
       </div>
+
+      <MailComposerModal
+        open={mailOpen}
+        onClose={() => setMailOpen(false)}
+        personalEmail={PROFILE.email}
+        agencyEmail="codegeez.team@gmail.com"
+      />
     </div>
   );
 }
