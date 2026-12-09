@@ -22,7 +22,7 @@ export const PROFILE = {
   environment: 'NixOS / Niri',
   status: 'Available for Security & Engineering Roles',
   bio: 'Fourth-year Cybersecurity undergraduate at Bahir Dar University. I build practical security tooling, Linux workflows, and interactive web software—preferring systems I can inspect down to the architecture.',
-  email: 'temezgens@gmail.com', // Swap with your new pro Gmail when ready
+  email: '0xteme@gmail.com', // Swap with your new pro Gmail when ready
   github: 'https://github.com/0xTeme',
   org: 'https://github.com/Code-Geez',
   orgLabel: 'Code-Geez',
